@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discovery-Interview – Steffen</title>
+<style>
+  :root {
+    --bg: #f6f5f2;
+    --panel: #ffffff;
+    --ink: #1c1c1a;
+    --ink-soft: #55534d;
+    --line: #ddd9d0;
+    --accent: #1c4b3a;
+    --accent-soft: #e7efe9;
+    --warn: #8a3b2b;
+    --radius: 10px;
+    font-size: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.5;
+  }
+  .app {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+  }
+  header.top {
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    padding: 16px 0 12px;
+    z-index: 10;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 28px;
+  }
+  .brand {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+  .brand h1 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    margin: 0;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+  }
+  .brand .step-label {
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .progress-track {
+    height: 4px;
+    background: var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 32px 30px;
+    margin-bottom: 20px;
+  }
+  .section { display: none; }
+  .section.active { display: block; animation: fadein 0.25s ease; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .section-kicker {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin: 0 0 6px;
+  }
+  .section h2 {
+    font-size: 24px;
+    margin: 0 0 8px;
+    font-weight: 700;
+  }
+  .section-intro {
+    color: var(--ink-soft);
+    font-size: 15px;
+    margin: 0 0 26px;
+    max-width: 60ch;
+  }
+
+  .field { margin-bottom: 24px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label.q {
+    display: block;
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+  .field .hint {
+    display: block;
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 10px;
+  }
+  input[type="text"], input[type="date"], input[type="number"], textarea, select {
+    width: 100%;
+    font: inherit;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fdfdfc;
+    color: var(--ink);
+  }
+  textarea { min-height: 90px; resize: vertical; }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .check-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    cursor: pointer;
+    background: #fdfdfc;
+  }
+  .check-item:hover { border-color: var(--accent); }
+  .check-item input { margin-top: 3px; }
+  .check-item.other-wrap { flex-direction: column; }
+  .check-item .other-input { margin-top: 8px; width: 100%; display: none; }
+  .check-item.other-active .other-input { display: block; }
+
+  .radio-grid { display: flex; flex-direction: column; gap: 10px; }
+
+  .repeat-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 14px; }
+  .repeat-card {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px;
+    background: #fdfdfc;
+    position: relative;
+  }
+  .repeat-card .repeat-index {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+  }
+  .repeat-card .remove-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: none;
+    border: none;
+    color: var(--ink-soft);
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  .repeat-card .subfield { margin-bottom: 12px; }
+  .repeat-card .subfield:last-child { margin-bottom: 0; }
+  .repeat-card .subfield label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--ink-soft);
+  }
+
+  .btn-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px dashed var(--accent);
+    padding: 9px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-add:hover { background: #dcebe2; }
+
+  .rank-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .rank-row .rank-num {
+    flex: 0 0 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 4px;
+  }
+  button.nav-btn {
+    font: inherit;
+    font-weight: 600;
+    padding: 12px 22px;
+    border-radius: 6px;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: #fff;
+    cursor: pointer;
+  }
+  button.nav-btn.secondary {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  button.nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  button.nav-btn:hover:not(:disabled) { opacity: 0.88; }
+
+  .save-note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 14px;
+  }
+  .save-note.flash { color: var(--accent); }
+
+  .intro-list { padding-left: 18px; color: var(--ink-soft); font-size: 14.5px; }
+  .intro-list li { margin-bottom: 8px; }
+
+  .export-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 22px 0;
+  }
+  .export-actions button {
+    font: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 11px 16px;
+    border-radius: 6px;
+    border: 1px solid var(--ink);
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .export-actions button.primary { background: var(--ink); color: #fff; }
+  .export-actions button:hover { opacity: 0.85; }
+
+  textarea.summary-view {
+    width: 100%;
+    min-height: 340px;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+    background: #fbfaf7;
+  }
+
+  .footer-reset {
+    text-align: center;
+    margin-top: 24px;
+  }
+  .footer-reset button {
+    background: none;
+    border: none;
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .required-flag {
+    color: var(--warn);
+    font-size: 12px;
+    font-weight: 700;
+    margin-left: 4px;
+  }
+
+  @media (max-width: 560px) {
+    .panel { padding: 24px 18px; }
+    .section h2 { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>Discovery-Interview</h1>
+      <span class="step-label" id="stepLabel">Schritt 0 von 7</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </header>
+
+  <div class="panel">
+
+    <!-- STEP 0: INTRO -->
+    <section class="section active" data-step="0">
+      <p class="section-kicker">Bevor es losgeht</p>
+      <h2>Ein ehrliches Gespräch über deine Projekte</h2>
+      <p class="section-intro">
+        Ben nutzt deine Antworten hier, um im Anschluss eine Plattform zu bauen, die wirklich auf dich zugeschnitten ist –
+        nicht als weitere Todo-App, sondern als Werkzeug, das an der Stelle ansetzt, wo es bei dir bisher gestockt hat.
+        Das hier ist deshalb kein lockerer Fragebogen zum Spaß, sondern der erste diagnostische Schritt. Je ehrlicher
+        die Antworten, desto brauchbarer das Ergebnis.
+      </p>
+      <ul class="intro-list">
+        <li>Dauer: ca. 15–25 Minuten, je nachdem wie viele Ideen du hast.</li>
+        <li>Deine Eingaben werden laufend lokal in diesem Browser gespeichert – du kannst das Fenster schließen und später an derselben Stelle weitermachen.</li>
+        <li>Am Ende kannst du alle Antworten kopieren oder als Datei herunterladen und Ben zurückschicken.</li>
+        <li>Antworte so konkret wie möglich. Ausweichende Antworten wie „kommt drauf an" bringen an dieser Stelle niemanden weiter.</li>
+      </ul>
+      <div class="nav-row" style="justify-content:flex-end;">
+        <button class="nav-btn" onclick="goTo(1)">Interview starten →</button>
+      </div>
+    </section>
+
+    <!-- STEP 1: KONTEXT / WARM-UP -->
+    <section class="section" data-step="1">
+      <p class="section-kicker">1 · Kontext</p>
+      <h2>Wer du bist und was dich antreibt</h2>
+      <p class="section-intro">Kurzer Einstieg, bevor es an die eigentlichen Ideen geht.</p>
+
+      <div class="field">
+        <label class="q">Wer bist du – in ein bis zwei Sätzen?<span class="required-flag">*</span></label>
+        <span class="hint">Keine Biografie, sondern: Wie würdest du dich einer fremden Person in 20 Sekunden beschreiben?</span>
+        <textarea id="q1_who" data-key="who"></textarea>
+      </div>
+
+      <div class="field">
+        <label class="q">Was treibt dich an – bei Projekten allgemein?<span class="required-flag">*</span></label>
+        <span class="hint">Der eigentliche Antrieb dahinter, nicht die Idee selbst.</span>
+        <textarea id="q1_drive" data-key="drive"></textarea>
+      </div>
+
+      <div class="field">
+        <label class="q">Seit wann trägst du Projektideen wie diese mit dir herum?</label>
+        <span class="hint">Grob reicht, z. B. „seit der Schulzeit" oder „seit 2021".</span>
+        <input type="text" id="q1_since" data-key="since">
+      </div>
+
+      <div class="field">
+        <label class="q">Was war die erste Idee, an die du dich erinnerst?</label>
+        <textarea id="q1_first" data-key="firstIdea"></textarea>
+      </div>
+
+      <div class="nav-row">
+        <button class="nav-btn secondary" onclick="goTo(0)">← Zurück</button>
+        <button class="nav-btn" onclick="goTo(2)">Weiter →</button>
+      </div>
+    </section>
+
+    <!-- STEP 2: GROSSE VISIONEN -->
+    <section class="section" data-step="2">
+      <p class="section-kicker">2 · Die große Vision</p>
+      <h2>Makro-Ebene</h2>
+      <p class="section-intro">Die große Idee – die Art von Vision wie „Frisbee führt die Welt zusammen".</p>
+
+      <div class="field">
+        <label class="q">Beschreibe deine größte Vision in 2–3 Sätzen.<span class="required-flag">*</span></label>
+        <textarea id="q2_vision" data-key="visionDesc"></textarea>
+      </div>
+
+      <div class="field">
+        <label class="q">Warum genau dieses Thema – und nicht ein anderes?<span class="required-flag">*</span></label>
+        <span class="hint">Was verbindet dich persönlich damit? Was macht ausgerechnet dieses Thema zu deinem?</span>
+        <textarea id="q2_why" data-key="visionWhy"></textarea>
+      </div>
+
+      <div class="field">
+        <label class="q">Was wäre der Beweis, dass es funktioniert? Was müsste in 5 Jahren wahr sein?<span class="required-flag">*</span></label>
+        <span class="hint">Möglichst konkret und beobachtbar – nicht „die Welt ist besser", sondern was du sehen, zählen oder zeigen könntest.</span>
+        <textarea id="q2_proof" data-key="visionProof"></textarea>
+      </div>
+
+      <div class="field">
+        <label class="q">Wer sind die Menschen, die das mit dir zusammen bauen würden?</label>
+        <span class="hint">Gibt es die schon – mit Namen? Oder ist das noch offen?</span>
+        <textarea id="q2_people" data-key="visionPeople"></textarea>
+      </div>
+
+      <div class="field">
+        <label class="q">Gibt es weitere große Visionen neben dieser einen?</label>
+        <span class="hint">Falls ja: kurz benennen, reicht ein Satz pro Vision.</span>
+        <textarea id="q2_other" data-key="visionOther"></textarea>
+      </div>
+
+      <div class="nav-row">
+        <button class="nav-btn secondary" onclick="goTo(1)">← Zurück</button>
+        <button class="nav-btn" onclick="goTo(3)">Weiter →</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: POCKET PROJECTS -->
+    <section class="section" data-step="3">
+      <p class="section-kicker">3 · Pocket Projects</p>
+      <h2>Kleine Projekte für Sofia</h2>
+      <p class="section-intro">
+        Alle Ideen, die die Stadt Sofia konkret besser machen sollen – egal wie klein oder unfertig sie dir gerade erscheinen.
+        Für jede Idee: das Problem, die Zielgruppe, und warum ausgerechnet du derjenige sein solltest, der sie umsetzt.
+      </p>
+
+      <div class="repeat-list" id="pocketList"></div>
+      <button class="btn-add" onclick="addPocket()">+ Weitere Idee hinzufügen</button>
+
+      <div class="nav-row" style="margin-top:24px;">
+        <button class="nav-btn secondary" onclick="goTo(2)">← Zurück</button>
+        <button class="nav-btn" onclick="goTo(4)">Weiter →</button>
+      </div>
+    </section>
+
+    <!-- STEP 4: DIAGNOSE -->
+    <section class="section" data-step="4">
+      <p class="section-kicker">4 · Diagnose</p>
+      <h2>Warum es bisher nicht umgesetzt wurde</h2>
+      <p class="section-intro">Der wichtigste Teil dieses Interviews. Bitte so ehrlich wie möglich – Ausreden helfen später niemandem.</p>
+
+      <div class="field">
+        <label class="q">An welchem Punkt ist es bei vergangenen Projekten konkret gestockt?<span class="required-flag">*</span></label>
+        <span class="hint">Mehrfachauswahl möglich.</span>
+        <div class="check-grid" id="blockerGrid">
+          <label class="check-item"><input type="checkbox" value="Fehlende Zeit"> Fehlende Zeit</label>
+          <label class="check-item"><input type="checkbox" value="Fehlende Fähigkeiten"> Fehlende Fähigkeiten</label>
+          <label class="check-item"><input type="checkbox" value="Fehlende Mitstreiter"> Fehlende Mitstreiter</label>
+          <label class="check-item"><input type="checkbox" value="Angst vor dem ersten öffentlichen Schritt"> Angst vor dem ersten öffentlichen Schritt</label>
+          <label class="check-item"><input type="checkbox" value="Zu viele Ideen gleichzeitig"> Zu viele Ideen gleichzeitig</label>
+          <label class="check-item other-wrap" id="otherBlockerWrap">
+            <span><input type="checkbox" id="otherBlockerCheck" value="Sonstiges"> Sonstiges</span>
+            <input type="text" class="other-input" id="otherBlockerText" placeholder="Was genau?">
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="q">Wie viele Stunden pro Woche würdest du realistisch – nicht optimistisch – in ein Projekt stecken?<span class="required-flag">*</span></label>
+        <input type="text" id="q4_hours" data-key="hoursPerWeek" placeholder="z. B. 4–6 Stunden">
+      </div>
+
+      <div class="field">
+        <label class="q">Was hast du schon mal angefangen und wieder fallen lassen – und was war der eigentliche Grund?</label>
+        <span class="hint">Nicht die offizielle Begründung, der tatsächliche Grund.</span>
+        <div class="repeat-list" id="droppedList"></div>
+        <button class="btn-add" onclick="addDropped()">+ Weiteres fallengelassenes Projekt</button>
+      </div>
+
+      <div class="nav-row">
+        <button class="nav-btn secondary" onclick="goTo(3)">← Zurück</button>
+        <button class="nav-btn" onclick="goTo(5)">Weiter →</button>
+      </div>
+    </section>
+
+    <!-- STEP 5: PRIORISIERUNG -->
+    <section class="section" data-step="5">
+      <p class="section-kicker">5 · Priorisierung</p>
+      <h2>Erzwungene Wahl</h2>
+      <p class="section-intro">Kein „alles ist wichtig". Eine klare Entscheidung.</p>
+
+      <div class="field">
+        <label class="q">Wenn du dieses Jahr nur EIN Projekt umsetzen könntest – die große Vision ODER genau ein Pocket Project – welches wäre es?<span class="required-flag">*</span></label>
+        <input type="text" id="q5_choice" data-key="forcedChoice">
+      </div>
+
+      <div class="field">
+        <label class="q">Warum genau dieses?<span class="required-flag">*</span></label>
+        <textarea id="q5_choiceWhy" data-key="forcedChoiceWhy"></textarea>
+      </div>
+
+      <div class="field">
+        <label class="q">Rangliste: deine Top 3 Ideen</label>
+        <span class="hint">Große Vision oder Pocket Projects, in beliebiger Kombination.</span>
+        <div class="rank-row"><div class="rank-num">1</div><input type="text" id="rank1" data-key="rank1"></div>
+        <div class="rank-row"><div class="rank-num">2</div><input type="text" id="rank2" data-key="rank2"></div>
+        <div class="rank-row"><div class="rank-num">3</div><input type="text" id="rank3" data-key="rank3"></div>
+      </div>
+
+      <div class="nav-row">
+        <button class="nav-btn secondary" onclick="goTo(4)">← Zurück</button>
+        <button class="nav-btn" onclick="goTo(6)">Weiter →</button>
+      </div>
+    </section>
+
+    <!-- STEP 6: COMMITMENT -->
+    <section class="section" data-step="6">
+      <p class="section-kicker">6 · Commitment</p>
+      <h2>Der nächste Schritt</h2>
+      <p class="section-intro">Nicht was du solltest. Was du diese Woche tatsächlich tun würdest.</p>
+
+      <div class="field">
+        <label class="q">Was ist der kleinste konkrete nächste Schritt, den du diese Woche tatsächlich machen würdest?<span class="required-flag">*</span></label>
+        <span class="hint">„Würde", nicht „sollte". Wenn dir nichts Konkretes einfällt, ist das selbst eine wichtige Antwort.</span>
+        <textarea id="q6_step" data-key="nextStep"></textarea>
+      </div>
+
+      <div class="field">
+        <label class="q">Bis wann (optional)?</label>
+        <input type="date" id="q6_date" data-key="nextStepDate">
+      </div>
+
+      <div class="field">
+        <label class="q">Wer soll dich daran erinnern bzw. dich daran halten?<span class="required-flag">*</span></label>
+        <div class="radio-grid" id="reminderGrid">
+          <label class="check-item"><input type="radio" name="reminder" value="Ben"> Ben</label>
+          <label class="check-item"><input type="radio" name="reminder" value="Niemand"> Niemand</label>
+          <label class="check-item"><input type="radio" name="reminder" value="Öffentlich committen (z. B. Social-Media-Post)"> Öffentlich committen (z. B. Social-Media-Post)</label>
+          <label class="check-item other-wrap" id="otherReminderWrap">
+            <span><input type="radio" name="reminder" id="otherReminderCheck" value="Andere Person"> Andere Person</span>
+            <input type="text" class="other-input" id="otherReminderText" placeholder="Wer?">
+          </label>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="nav-btn secondary" onclick="goTo(5)">← Zurück</button>
+        <button class="nav-btn" onclick="goTo(7)">Zur Zusammenfassung →</button>
+      </div>
+    </section>
+
+    <!-- STEP 7: EXPORT -->
+    <section class="section" data-step="7">
+      <p class="section-kicker">Abschluss</p>
+      <h2>Zusammenfassung &amp; Export</h2>
+      <p class="section-intro">
+        Da es kein Backend gibt, musst du das Ergebnis selbst an Ben schicken. Am einfachsten: kopieren und in eine
+        Nachricht einfügen, oder als Datei herunterladen und anhängen.
+      </p>
+
+      <div class="export-actions">
+        <button class="primary" onclick="copyToClipboard()">Als Text kopieren</button>
+        <button onclick="downloadTxt()">Download als .txt</button>
+        <button onclick="downloadJson()">Download als .json</button>
+      </div>
+      <div id="copyFlash" class="save-note" style="min-height:16px;"></div>
+
+      <textarea class="summary-view" id="summaryView" readonly></textarea>
+
+      <div class="nav-row" style="margin-top:20px;">
+        <button class="nav-btn secondary" onclick="goTo(6)">← Zurück</button>
+        <span></span>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="save-note" id="saveNote">Änderungen werden automatisch lokal gespeichert.</div>
+  <div class="footer-reset">
+    <button onclick="resetAll()">Alle Antworten löschen und neu starten</button>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "steffen_interview_v1";
+const TOTAL_STEPS = 7;
+
+let state = {
+  who: "", drive: "", since: "", firstIdea: "",
+  visionDesc: "", visionWhy: "", visionProof: "", visionPeople: "", visionOther: "",
+  pockets: [],
+  blockers: [], otherBlocker: "",
+  hoursPerWeek: "",
+  dropped: [],
+  forcedChoice: "", forcedChoiceWhy: "", rank1: "", rank2: "", rank3: "",
+  nextStep: "", nextStepDate: "", reminder: "", otherReminder: "",
+  currentStep: 0
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = Object.assign(state, parsed);
+    }
+  } catch (e) { console.warn("Konnte gespeicherte Antworten nicht laden:", e); }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    flashSaveNote();
+  } catch (e) { console.warn("Konnte Antworten nicht speichern:", e); }
+}
+
+let flashTimer = null;
+function flashSaveNote() {
+  const note = document.getElementById("saveNote");
+  note.textContent = "Gespeichert.";
+  note.classList.add("flash");
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => {
+    note.textContent = "Änderungen werden automatisch lokal gespeichert.";
+    note.classList.remove("flash");
+  }, 1200);
+}
+
+// ---- simple text/date fields bound via data-key ----
+function bindSimpleFields() {
+  document.querySelectorAll("[data-key]").forEach(el => {
+    const key = el.getAttribute("data-key");
+    el.value = state[key] || "";
+    el.addEventListener("input", () => {
+      state[key] = el.value;
+      saveState();
+    });
+  });
+}
+
+// ---- pocket projects (repeatable) ----
+function renderPockets() {
+  const list = document.getElementById("pocketList");
+  list.innerHTML = "";
+  if (state.pockets.length === 0) addPocket(true);
+  state.pockets.forEach((p, i) => {
+    const card = document.createElement("div");
+    card.className = "repeat-card";
+    card.innerHTML = `
+      <div class="repeat-index">Idee ${i + 1}</div>
+      ${state.pockets.length > 1 ? `<button class="remove-btn" onclick="removePocket(${i})">Entfernen</button>` : ""}
+      <div class="subfield">
+        <label>Titel der Idee</label>
+        <input type="text" value="${escapeAttr(p.title)}" oninput="updatePocket(${i}, 'title', this.value)">
+      </div>
+      <div class="subfield">
+        <label>Welches konkrete Problem löst sie – und für wen?</label>
+        <textarea oninput="updatePocket(${i}, 'problem', this.value)">${escapeHtml(p.problem)}</textarea>
+      </div>
+      <div class="subfield">
+        <label>Warum sollte ausgerechnet du das machen?</label>
+        <textarea oninput="updatePocket(${i}, 'whyYou', this.value)">${escapeHtml(p.whyYou)}</textarea>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+function addPocket(silent) {
+  state.pockets.push({ title: "", problem: "", whyYou: "" });
+  renderPockets();
+  if (!silent) saveState();
+}
+function updatePocket(i, field, val) {
+  state.pockets[i][field] = val;
+  saveState();
+}
+function removePocket(i) {
+  state.pockets.splice(i, 1);
+  renderPockets();
+  saveState();
+}
+
+// ---- dropped projects (repeatable) ----
+function renderDropped() {
+  const list = document.getElementById("droppedList");
+  list.innerHTML = "";
+  if (state.dropped.length === 0) addDropped(true);
+  state.dropped.forEach((d, i) => {
+    const card = document.createElement("div");
+    card.className = "repeat-card";
+    card.innerHTML = `
+      <div class="repeat-index">Projekt ${i + 1}</div>
+      ${state.dropped.length > 1 ? `<button class="remove-btn" onclick="removeDropped(${i})">Entfernen</button>` : ""}
+      <div class="subfield">
+        <label>Was war das Projekt?</label>
+        <input type="text" value="${escapeAttr(d.project)}" oninput="updateDropped(${i}, 'project', this.value)">
+      </div>
+      <div class="subfield">
+        <label>Was war der eigentliche Grund?</label>
+        <textarea oninput="updateDropped(${i}, 'reason', this.value)">${escapeHtml(d.reason)}</textarea>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+function addDropped(silent) {
+  state.dropped.push({ project: "", reason: "" });
+  renderDropped();
+  if (!silent) saveState();
+}
+function updateDropped(i, field, val) {
+  state.dropped[i][field] = val;
+  saveState();
+}
+function removeDropped(i) {
+  state.dropped.splice(i, 1);
+  renderDropped();
+  saveState();
+}
+
+// ---- blockers checkboxes ----
+function bindBlockers() {
+  const grid = document.getElementById("blockerGrid");
+  const boxes = grid.querySelectorAll('input[type="checkbox"]:not(#otherBlockerCheck)');
+  boxes.forEach(box => {
+    box.checked = state.blockers.includes(box.value);
+    box.addEventListener("change", syncBlockers);
+  });
+  const otherCheck = document.getElementById("otherBlockerCheck");
+  const otherText = document.getElementById("otherBlockerText");
+  const otherWrap = document.getElementById("otherBlockerWrap");
+  otherCheck.checked = state.blockers.includes("Sonstiges");
+  otherText.value = state.otherBlocker || "";
+  if (otherCheck.checked) otherWrap.classList.add("other-active");
+  otherCheck.addEventListener("change", () => {
+    otherWrap.classList.toggle("other-active", otherCheck.checked);
+    syncBlockers();
+  });
+  otherText.addEventListener("input", () => {
+    state.otherBlocker = otherText.value;
+    saveState();
+  });
+}
+function syncBlockers() {
+  const grid = document.getElementById("blockerGrid");
+  const checked = Array.from(grid.querySelectorAll('input[type="checkbox"]:checked')).map(b => b.value);
+  state.blockers = checked;
+  saveState();
+}
+
+// ---- reminder radio ----
+function bindReminder() {
+  const grid = document.getElementById("reminderGrid");
+  const radios = grid.querySelectorAll('input[type="radio"]');
+  radios.forEach(r => {
+    r.checked = state.reminder === r.value;
+    r.addEventListener("change", syncReminder);
+  });
+  const otherWrap = document.getElementById("otherReminderWrap");
+  const otherText = document.getElementById("otherReminderText");
+  otherText.value = state.otherReminder || "";
+  if (state.reminder === "Andere Person") otherWrap.classList.add("other-active");
+  otherText.addEventListener("input", () => {
+    state.otherReminder = otherText.value;
+    saveState();
+  });
+}
+function syncReminder() {
+  const grid = document.getElementById("reminderGrid");
+  const checked = grid.querySelector('input[type="radio"]:checked');
+  state.reminder = checked ? checked.value : "";
+  document.getElementById("otherReminderWrap").classList.toggle("other-active", state.reminder === "Andere Person");
+  saveState();
+}
+
+function escapeHtml(str) {
+  if (!str) return "";
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function escapeAttr(str) {
+  if (!str) return "";
+  return str.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+// ---- navigation ----
+function goTo(step) {
+  state.currentStep = step;
+  document.querySelectorAll(".section").forEach(sec => {
+    sec.classList.toggle("active", parseInt(sec.getAttribute("data-step")) === step);
+  });
+  document.getElementById("stepLabel").textContent = `Schritt ${step} von ${TOTAL_STEPS}`;
+  document.getElementById("progressFill").style.width = `${(step / TOTAL_STEPS) * 100}%`;
+  if (step === 7) renderSummary();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  saveState();
+}
+
+// ---- summary / export ----
+function buildSummaryText() {
+  const lines = [];
+  lines.push("DISCOVERY-INTERVIEW – STEFFEN");
+  lines.push(`Exportiert am: ${new Date().toLocaleString("de-DE")}`);
+  lines.push("=".repeat(50));
+
+  lines.push("\n1. KONTEXT / WARM-UP");
+  lines.push(`Wer bist du: ${state.who || "-"}`);
+  lines.push(`Was treibt dich an: ${state.drive || "-"}`);
+  lines.push(`Seit wann: ${state.since || "-"}`);
+  lines.push(`Erste Idee: ${state.firstIdea || "-"}`);
+
+  lines.push("\n2. GROSSE VISION");
+  lines.push(`Vision: ${state.visionDesc || "-"}`);
+  lines.push(`Warum dieses Thema: ${state.visionWhy || "-"}`);
+  lines.push(`Beweis in 5 Jahren: ${state.visionProof || "-"}`);
+  lines.push(`Mitstreiter: ${state.visionPeople || "-"}`);
+  lines.push(`Weitere Visionen: ${state.visionOther || "-"}`);
+
+  lines.push("\n3. POCKET PROJECTS (SOFIA)");
+  if (state.pockets.length === 0) lines.push("- keine angegeben -");
+  state.pockets.forEach((p, i) => {
+    lines.push(`  [${i + 1}] ${p.title || "(ohne Titel)"}`);
+    lines.push(`      Problem/Zielgruppe: ${p.problem || "-"}`);
+    lines.push(`      Warum Steffen: ${p.whyYou || "-"}`);
+  });
+
+  lines.push("\n4. DIAGNOSE DES NICHT-UMSETZENS");
+  lines.push(`Blockaden: ${state.blockers.length ? state.blockers.join(", ") : "-"}`);
+  if (state.blockers.includes("Sonstiges")) lines.push(`  Sonstiges: ${state.otherBlocker || "-"}`);
+  lines.push(`Realistische Stunden/Woche: ${state.hoursPerWeek || "-"}`);
+  lines.push("Fallengelassene Projekte:");
+  if (state.dropped.length === 0) lines.push("- keine angegeben -");
+  state.dropped.forEach((d, i) => {
+    lines.push(`  [${i + 1}] ${d.project || "(ohne Titel)"} – Grund: ${d.reason || "-"}`);
+  });
+
+  lines.push("\n5. PRIORISIERUNG");
+  lines.push(`Einziges Projekt dieses Jahr: ${state.forcedChoice || "-"}`);
+  lines.push(`Warum: ${state.forcedChoiceWhy || "-"}`);
+  lines.push(`Top 3: 1) ${state.rank1 || "-"}  2) ${state.rank2 || "-"}  3) ${state.rank3 || "-"}`);
+
+  lines.push("\n6. COMMITMENT");
+  lines.push(`Nächster Schritt diese Woche: ${state.nextStep || "-"}`);
+  lines.push(`Bis wann: ${state.nextStepDate || "-"}`);
+  let reminderLine = state.reminder || "-";
+  if (state.reminder === "Andere Person") reminderLine += ` (${state.otherReminder || "-"})`;
+  lines.push(`Wer hält ihn daran: ${reminderLine}`);
+
+  return lines.join("\n");
+}
+
+function renderSummary() {
+  document.getElementById("summaryView").value = buildSummaryText();
+}
+
+function copyToClipboard() {
+  const text = buildSummaryText();
+  const flash = document.getElementById("copyFlash");
+  navigator.clipboard.writeText(text).then(() => {
+    flash.textContent = "Kopiert – kannst du jetzt an Ben einfügen.";
+  }).catch(() => {
+    const ta = document.getElementById("summaryView");
+    ta.select();
+    document.execCommand("copy");
+    flash.textContent = "Kopiert – kannst du jetzt an Ben einfügen.";
+  });
+  setTimeout(() => { flash.textContent = ""; }, 3000);
+}
+
+function downloadTxt() {
+  const text = buildSummaryText();
+  triggerDownload(text, "steffen-interview.txt", "text/plain");
+}
+
+function downloadJson() {
+  const data = Object.assign({}, state, { exportedAt: new Date().toISOString() });
+  triggerDownload(JSON.stringify(data, null, 2), "steffen-interview.json", "application/json");
+}
+
+function triggerDownload(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function resetAll() {
+  if (!confirm("Wirklich alle Antworten löschen und von vorne beginnen?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+// ---- init ----
+function init() {
+  loadState();
+  bindSimpleFields();
+  renderPockets();
+  renderDropped();
+  bindBlockers();
+  bindReminder();
+  goTo(state.currentStep || 0);
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+
+</body>
+</html>
